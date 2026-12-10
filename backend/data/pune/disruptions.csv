@@ -1,0 +1,3 @@
+disruption_id,provider_code,route_id,stop_id,severity,title,description,data_quality
+DISR_PMPML_108,pmpml,PMPML_108,SHIVJ_B,warning,Peak traffic slow-down near Shivajinagar,"Morning congestion near Sancheti Chowk may add 6-10 min on Route 108.",observed
+DISR_METRO_INFO,pune_metro,METRO_AQUA,CIVIC,info,Civil Court Interchange Gate B signage update,"Use Gate B elevator or escalators for direct access to COEP / Simla Office.",scheduled

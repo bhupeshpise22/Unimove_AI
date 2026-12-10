@@ -1,0 +1,16 @@
+from_stop_id,to_stop_id,min_transfer_sec,recommended_transfer_sec,transfer_difficulty,is_covered,is_accessible,signage_notes
+CIVIC,COEP_B,240,360,2,false,true,Exit Civil Court Metro Gate B toward COEP / Simla Office bus bay
+COEP_B,CIVIC,240,360,2,false,true,Enter Civil Court Metro via Gate B subway
+CIVIC,SHIVJ_M,120,180,1,true,true,Cross concourse inside Civil Court Interchange (Aqua <-> Purple)
+DECCN,DECCN_B,180,300,2,false,true,Walk 80m east to Deccan Corner PMPML shelter
+DECCN_B,DECCN,180,300,2,false,true,Walk 80m west to Deccan Gymkhana Metro entrance
+SHIVJ_M,SHIVJ_R,240,420,3,false,false,Use foot-overbridge toward Shivajinagar Railway platforms
+SHIVJ_M,SHIVJ_B,240,360,2,false,true,Exit toward Shivajinagar ST/PMPML Bus Terminus
+SHIVJ_B,SHIVJ_R,240,360,3,false,false,Follow station road 150m to Shivajinagar Rail entrance
+PUNST_M,PUNST_R,180,300,2,true,true,Skywalk connects Metro concourse to Pune Junction Platform 1
+PUNST_M,PUNST_B,240,360,2,false,true,Exit east gate toward Pune Station PMPML bus bays
+SWARG_M,SWARG_B,180,300,2,true,true,Subway link directly connects Swargate Metro to PMPML Bus Terminus
+ANAND,KOTHR_B,300,480,2,false,false,Walk 360m south-west along Paud Road to Kothrud Depot
+KOTHR_B,ANAND,300,480,2,false,false,Walk 360m north-east along Paud Road to Anand Nagar Metro
+PCMC_M,PIMPR_R,360,540,3,false,true,Walk 550m along Old Mumbai-Pune Hwy to Pimpri Rail Station
+RAMWA,VIMAN_B,360,540,3,false,false,Walk/auto 1.5km along Nagar Road toward Viman Nagar Corner

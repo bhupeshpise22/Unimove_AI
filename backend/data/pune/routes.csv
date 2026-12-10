@@ -1,0 +1,8 @@
+route_id,provider_code,short_name,long_name,mode,base_fare_inr,fare_per_km_inr
+METRO_AQUA,pune_metro,Aqua Line,Vanaz - Civil Court - Ramwadi,metro,10,2.5
+METRO_PURPLE,pune_metro,Purple Line,PCMC - Civil Court - Swargate,metro,10,2.5
+PMPML_108,pmpml,108,Kothrud Depot - Shivajinagar - Pune Station,bus,10,2.0
+PMPML_29,pmpml,29,Kothrud Depot - Deccan - Swargate,bus,10,2.0
+PMPML_115,pmpml,115,Swargate - Shivajinagar - Hinjewadi Phase 2,bus,15,2.2
+PMPML_204,pmpml,204,Pune Station - Viman Nagar - Ramwadi,bus,10,2.0
+RAIL_EMU,indian_railways,Pune EMU,Pune Junction - Shivajinagar - Pimpri,rail,5,0.6
