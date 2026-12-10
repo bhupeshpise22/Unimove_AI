@@ -1,32 +1,36 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm --prefix web install && npm --prefix web run build",
-  "outputDirectory": "web/dist",
-  "functions": {
-    "api/index.py": {
-      "includeFiles": "backend/**"
+  "services": {
+    "web": {
+      "root": "web",
+      "framework": "vite"
+    },
+    "api": {
+      "root": "backend",
+      "framework": "fastapi",
+      "entrypoint": "main:app"
     }
   },
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/api/index.py"
+      "destination": { "service": "api" }
     },
     {
       "source": "/admin",
-      "destination": "/api/index.py"
+      "destination": { "service": "api" }
     },
     {
       "source": "/docs",
-      "destination": "/api/index.py"
+      "destination": { "service": "api" }
     },
     {
       "source": "/openapi.json",
-      "destination": "/api/index.py"
+      "destination": { "service": "api" }
     },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": { "service": "web" }
     }
   ]
 }
