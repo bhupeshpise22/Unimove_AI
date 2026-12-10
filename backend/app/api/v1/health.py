@@ -4,8 +4,6 @@ import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import create_engine, text
-from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import Settings, get_settings
 from app.schemas.common import HealthResponse
@@ -19,6 +17,12 @@ def _check_database(database_url: str | None) -> str:
     """Check database reachability without inventing connectivity."""
     if not database_url:
         return "not_configured"
+    try:
+        from sqlalchemy import create_engine, text
+        from sqlalchemy.exc import SQLAlchemyError
+    except ImportError:
+        return "not_configured"
+
     engine = create_engine(database_url, pool_pre_ping=True)
     try:
         with engine.connect() as conn:

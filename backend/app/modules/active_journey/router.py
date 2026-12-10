@@ -7,16 +7,20 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, status
 from pydantic import BaseModel, Field
 
-from app.core.enums import DataQuality, JourneyState, PreferencePriority
+from app.core.enums import DataQuality, JourneyState, PreferencePriority, TransportMode
 from app.core.exceptions import UniMoveError
 from app.core.state import ActiveJourneyRecord, get_app_store
 from app.modules.intelligence.engine import (
     check_transfer_feasibility,
     compute_newcomer_difficulty_index,
 )
-from app.modules.routing.engine import MultimodalGraphRouter
+from app.modules.routing.engine import (
+    CandidateJourney,
+    JourneyLegData,
+    MultimodalGraphRouter,
+)
 from app.modules.routing.router import serialize_journey
-from app.modules.transit.models import haversine_m, sec_to_hhmm
+from app.modules.transit.models import haversine_m, hhmmss_to_sec, sec_to_hhmm
 from app.modules.transit.store import get_transit_registry
 
 router = APIRouter(tags=["active-journey"])
@@ -85,6 +89,61 @@ ALLOWED_TRANSITIONS: dict[JourneyState, set[JourneyState]] = {
 
 class StartActiveJourneyRequest(BaseModel):
     journey_id: str
+    journey_payload: dict | None = None
+
+
+def _rehydrate_journey(data: dict) -> CandidateJourney:
+    """Reconstruct a CandidateJourney from client payload on stateless serverless cold starts."""
+    legs = [
+        JourneyLegData(
+            leg_index=int(l["leg_index"]),
+            mode=TransportMode(l["mode"]),
+            provider_code=str(l["provider_code"]),
+            provider_name=str(l["provider_name"]),
+            route_id=l.get("route_id"),
+            trip_id=l.get("trip_id"),
+            from_stop_id=l.get("from_stop_id"),
+            to_stop_id=l.get("to_stop_id"),
+            from_name=str(l["from_name"]),
+            to_name=str(l["to_name"]),
+            departure_sec=hhmmss_to_sec(f"{l['departure_time']}:00"),
+            arrival_sec=hhmmss_to_sec(f"{l['arrival_time']}:00"),
+            duration_sec=int(l["duration_min"]) * 60,
+            distance_m=int(l["distance_m"]),
+            fare_inr=float(l["fare_inr"]),
+            fare_is_estimated=bool(l["fare_is_estimated"]),
+            data_quality=DataQuality(l["data_quality"]),
+            coordinates=l.get("coordinates", []),
+            instructions=str(l["instructions"]),
+        )
+        for l in data.get("legs", [])
+    ]
+    first_coord = legs[0].coordinates[0] if legs and legs[0].coordinates else [18.5074, 73.8077]
+    last_coord = legs[-1].coordinates[-1] if legs and legs[-1].coordinates else [18.5293, 73.8565]
+    return CandidateJourney(
+        journey_id=str(data["journey_id"]),
+        city_code=str(data.get("city_code", "pune")),
+        origin_label=str(data["origin_label"]),
+        dest_label=str(data["dest_label"]),
+        origin_lat=float(first_coord[0]),
+        origin_lon=float(first_coord[1]),
+        dest_lat=float(last_coord[0]),
+        dest_lon=float(last_coord[1]),
+        departure_sec=hhmmss_to_sec(f"{data['departure_time']}:00"),
+        arrival_sec=hhmmss_to_sec(f"{data['arrival_time']}:00"),
+        total_duration_sec=int(data["total_duration_min"]) * 60,
+        total_walk_m=int(data["total_walk_m"]),
+        estimated_fare_inr=float(data["estimated_fare_inr"]),
+        fare_data_quality=DataQuality(data.get("fare_data_quality", "estimated")),
+        transfer_count=int(data["transfer_count"]),
+        legs=legs,
+        data_quality=DataQuality(data.get("data_quality", "scheduled")),
+        rank_category=str(data.get("rank_category", "recommended")),
+        newcomer_difficulty_index=float(data.get("newcomer_difficulty_index", 2.0)),
+        difficulty_note=str(data.get("difficulty_note", "")),
+        reliability_note=str(data.get("reliability_note", "")),
+        recommendation_reason=str(data.get("recommendation_reason", "")),
+    )
 
 
 class TransitionRequest(BaseModel):
@@ -146,6 +205,9 @@ def _serialize_active(record: ActiveJourneyRecord) -> dict:
 def start_active_journey(req: StartActiveJourneyRequest) -> dict:
     store = get_app_store()
     journey = store.journeys.get(req.journey_id)
+    if not journey and req.journey_payload:
+        journey = _rehydrate_journey(req.journey_payload)
+        store.journeys[journey.journey_id] = journey
     if not journey:
         raise UniMoveError(
             code="JOURNEY_NOT_FOUND",

@@ -69,7 +69,10 @@ export function HomePage() {
     }
     setStarting(true);
     try {
-      const active = await startActiveJourney(primaryJourney.journey_id);
+      const active = await startActiveJourney(
+        primaryJourney.journey_id,
+        primaryJourney,
+      );
       setActiveJourney(active);
       navigate('/active');
     } catch {
@@ -77,7 +80,10 @@ export function HomePage() {
         const refreshed = await getCommuteAdvice(advice?.commute.commute_id ?? 'commute-home-college');
         setAdvice(refreshed);
         if (refreshed.recommended_journey) {
-          const active = await startActiveJourney(refreshed.recommended_journey.journey_id);
+          const active = await startActiveJourney(
+            refreshed.recommended_journey.journey_id,
+            refreshed.recommended_journey,
+          );
           setActiveJourney(active);
           navigate('/active');
           return;

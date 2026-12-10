@@ -64,7 +64,7 @@ export function JourneyDetailsPage() {
   const handleStartJourney = async () => {
     setStarting(true);
     try {
-      const active = await startActiveJourney(journey.journey_id);
+      const active = await startActiveJourney(journey.journey_id, journey);
       setActiveJourney(active);
       navigate('/active');
     } finally {

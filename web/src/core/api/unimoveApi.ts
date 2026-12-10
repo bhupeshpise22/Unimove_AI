@@ -99,10 +99,14 @@ export function getJourneyById(journeyId: string): Promise<{
 
 export function startActiveJourney(
   journeyId: string,
+  journeyPayload?: JourneyPlan,
 ): Promise<ActiveJourneyData> {
   return apiRequest('/active-journeys', {
     method: 'POST',
-    body: JSON.stringify({ journey_id: journeyId }),
+    body: JSON.stringify({
+      journey_id: journeyId,
+      journey_payload: journeyPayload ?? null,
+    }),
   });
 }
 

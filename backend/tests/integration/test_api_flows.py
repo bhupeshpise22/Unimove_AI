@@ -169,3 +169,28 @@ def test_smart_leave_by_and_weekday_insights_endpoints() -> None:
     assert len(ins_data["weekday_averages"]) == 5
     assert "missed_connections" in ins_data
     assert "personal_walk_comparison" in ins_data
+
+
+def test_active_journey_rehydrates_after_serverless_cold_start() -> None:
+    client = _make_client()
+    plan_res = client.post(
+        "/api/v1/journeys/plan",
+        json={
+            "city_code": "pune",
+            "origin": {"label": "Kothrud Depot", "lat": 18.5074, "lon": 73.8077},
+            "destination": {"label": "COEP", "lat": 18.5293, "lon": 73.8565},
+            "time_mode": "arrive_by",
+            "target_time_hhmm": "09:30",
+        },
+    )
+    journey = plan_res.json()["journeys"][0]
+
+    # Simulate fresh serverless worker memory
+    reset_app_store()
+
+    start_res = client.post(
+        "/api/v1/active-journeys",
+        json={"journey_id": journey["journey_id"], "journey_payload": journey},
+    )
+    assert start_res.status_code == 200
+    assert start_res.json()["journey_id"] == journey["journey_id"]

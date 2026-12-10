@@ -121,7 +121,13 @@ export function TransferRecoveryPage() {
       setActiveJourney(updated);
       navigate('/active');
     } catch {
-      const restarted = await startActiveJourney(selectedId);
+      const selectedOpt = recovery.recovery_options.find(
+        (o) => o.recovery_journey_id === selectedId,
+      );
+      const restarted = await startActiveJourney(
+        selectedId,
+        selectedOpt?.journey,
+      );
       setActiveJourney(restarted);
       navigate('/active');
     }
