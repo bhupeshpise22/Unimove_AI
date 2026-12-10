@@ -3,12 +3,25 @@
   "services": {
     "web": {
       "root": "web",
-      "framework": "vite"
+      "framework": "vite",
+      "installCommand": "npm install",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/index.html"
+        }
+      ]
     },
     "api": {
       "root": "backend",
       "framework": "fastapi",
-      "entrypoint": "main:app"
+      "functions": {
+        "main.py": {
+          "includeFiles": "data/**"
+        }
+      }
     }
   },
   "rewrites": [
